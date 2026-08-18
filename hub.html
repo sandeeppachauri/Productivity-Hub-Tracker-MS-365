@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MS365 Productivity Hub</title>
+<style>
+:root{
+  --bg:#e8edec; --panel:#ffffff; --panel2:#f3f6f5; --border:#dde4e1;
+  --text:#11221d; --muted:#5d6f69; --accent:#0a93a8; --accent2:#4338ca;
+  --high:#be123c; --med:#b45309; --low:#94a3b8; --green:#0a93a8;
+  --shadow:0 1px 3px rgba(17,34,29,.07),0 12px 28px -14px rgba(17,34,29,.28);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 380px at 80% -8%, #cfeadd 0%, rgba(207,234,221,0) 62%),
+    radial-gradient(900px 380px at 0% 0%, #d6d9f5 0%, rgba(214,217,245,0) 55%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text);font:14px/1.5 "Inter","Segoe UI",system-ui,sans-serif;padding:22px;-webkit-font-smoothing:antialiased
+}
+a{color:var(--accent2);text-decoration:none;font-weight:500}
+a:hover{text-decoration:underline}
+.wrap{max-width:1280px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+header h1{font-size:22px;font-weight:800;letter-spacing:-.02em}
+header h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.sync{color:var(--muted);font-size:12px;background:var(--panel);border:1px solid var(--border);padding:7px 12px;border-radius:20px;box-shadow:var(--shadow)}
+.sync b{color:var(--accent)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:8px 17px;border-radius:22px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;transition:all .15s ease;box-shadow:var(--shadow)}
+.tab:hover{color:var(--text);transform:translateY(-1px)}
+.tab.active{background:linear-gradient(135deg,var(--accent),#16b6cb);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(10,147,168,.32)}
+.tab .cnt{background:#0a93a818;color:var(--accent);border-radius:10px;padding:0 7px;margin-left:6px;font-size:11px;font-weight:700}
+.tab.active .cnt{background:#ffffff33;color:#fff}
+section{display:none}
+section.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-size:15px;font-weight:700;margin-bottom:14px;color:var(--text);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:11px;position:relative;letter-spacing:-.01em}
+.card h2::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:var(--border)}
+.card h2::before{content:"";position:absolute;left:0;bottom:-1px;width:48px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.card h2 small{color:var(--muted);font-weight:600;font-size:12px;background:var(--panel2);padding:3px 10px;border-radius:20px}
+.item{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:9px;transition:border-color .15s ease}
+.item:hover{border-color:#bfd8cc}
+.row{display:flex;gap:10px;align-items:flex-start}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;white-space:nowrap;letter-spacing:.02em}
+.bhigh{background:#dc26261a;color:var(--high)} .bmed{background:#d977061a;color:var(--med)}
+.blow{background:#64748b1a;color:#64748b} .bgreen{background:#0a93a81a;color:var(--green)}
+.bind{background:#4f46e51a;color:var(--accent2)} .bcyan{background:#0d94881a;color:#0d9488}
+.muted{color:var(--muted);font-size:12px}
+.title{font-weight:600;font-size:13px;color:var(--text)}
+.fbar{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.fbtn{padding:6px 15px;border-radius:18px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;transition:all .15s ease}
+.fbtn:hover{color:var(--text)}
+.fbtn.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.task{display:flex;gap:10px;align-items:flex-start}
+.task input{margin-top:3px;accent-color:var(--accent);cursor:pointer;width:16px;height:16px}
+.task.done .title{text-decoration:line-through;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+@media(max-width:1000px){.week{grid-template-columns:repeat(2,1fr)}}
+.day{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:9px;min-height:122px}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 2px #0a93a833}
+.day.past{opacity:.55}
+.day h3{font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;font-weight:700;letter-spacing:.03em}
+.day.today h3{color:var(--accent)}
+.ev{font-size:11px;background:var(--panel);border-left:3px solid var(--accent);border-radius:6px;padding:5px 7px;margin-bottom:5px;box-shadow:var(--shadow)}
+.ev.conflict{border-left-color:var(--high)}
+.ev b{display:block;font-weight:600}
+.ev .muted{font-size:10px}
+.empty{color:var(--muted);font-size:12px;font-style:italic;padding:6px 2px}
+.close-btn{background:var(--panel);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:11px;font-weight:600;padding:4px 10px;cursor:pointer;transition:all .15s ease}
+.close-btn:hover{color:var(--high);border-color:var(--high)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--ct,var(--panel));border:1px solid var(--border);border-radius:var(--radius);padding:15px 16px 15px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--accent))}
+.kpi:nth-child(1){--c:#4338ca;--ct:#eef0fc}
+.kpi:nth-child(2){--c:#0a93a8;--ct:#e3f4f6}
+.kpi:nth-child(3){--c:#b45309;--ct:#faf1e4}
+.kpi:nth-child(4){--c:#be123c;--ct:#fbe8ec}
+.kpi:nth-child(5){--c:#0f766e;--ct:#e6f2f0}
+.kpi .n{font-size:28px;font-weight:800;color:var(--c,var(--text));letter-spacing:-.02em;line-height:1}
+.kpi .l{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:5px}
+ul.bullets{list-style:none}
+ul.bullets li{font-size:12.5px;padding:4px 0 4px 16px;position:relative;color:var(--text)}
+ul.bullets li::before{content:"›";position:absolute;left:0;color:var(--accent);font-weight:700}
+pre.note{white-space:pre-wrap;font:12px/1.6 inherit;color:var(--text)}
+.err{background:#dc26260f;border:1px solid #dc262640;border-radius:12px;padding:11px;color:#b91c1c;font-size:12px;margin-bottom:16px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🚀 <span>Your</span> Productivity Hub</h1>
+  <div class="sync">Last sync: <b id="syncTime">—</b> · next refresh in <b id="refreshCountdown">1:00</b> · <button onclick="manualRefresh()" style="background:none;border:none;color:var(--accent);cursor:pointer;font-weight:700;font-size:12px;padding:0;text-decoration:underline">&#8635; Now</button></div>
+</header>
+<div class="err" id="fetchErr">⚠️ Could not load JSON files via fetch (browser blocked file:// access). Showing embedded snapshot from last build. Serve the folder via a local web server for live data.</div>
+
+<div class="kpis" id="kpis"></div>
+
+<nav id="nav"></nav>
+
+<section id="sec-today">
+  <div class="grid">
+    <div class="card"><h2>📅 Today's Schedule <small id="todayLbl"></small></h2><div id="todayEvents"></div></div>
+    <div class="card"><h2>📌 Needs Follow-up <small id="todayFlagLbl"></small></h2><div id="todayFlags"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h2>🔥 High-Priority Open Tasks <small id="todayTaskLbl"></small></h2><div id="todayTasks"></div></div>
+    <div class="card"><h2>📧 High-Priority Mail <small id="todayMailLbl"></small></h2><div id="todayMail"></div></div>
+  </div>
+</section>
+
+<section id="sec-week">
+  <div class="card"><h2>🗓️ This Week <small id="weekLbl"></small></h2><div class="week" id="weekGrid"></div></div>
+  <div class="card"><h2>⏭️ Upcoming (beyond this week)</h2><div id="upcoming"></div></div>
+</section>
+
+<section id="sec-tasks">
+  <div class="card">
+    <h2>✅ Tasks <small id="taskStats"></small></h2>
+    <div class="item" style="background:var(--panel2);border:1px dashed var(--border);margin-bottom:14px;padding:12px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">Add New Task</div>
+      <input id="taskTitle" type="text" placeholder="Task title (required)" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);margin-bottom:8px;font:13px/1.5 inherit">
+      <div style="display:flex;gap:10px;margin-bottom:8px">
+        <select id="taskPriority" style="flex:1;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font:13px/1.5 inherit">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <input id="taskDueDate" type="date" style="flex:1;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font:13px/1.5 inherit">
+      </div>
+      <button onclick="addNewTask()" style="width:100%;padding:8px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px">Add Task</button>
+      <div id="taskSuccess" style="color:var(--green);font-size:12px;margin-top:8px;display:none">✓ Task added successfully</div>
+    </div>
+    <div class="fbar">
+      <button class="fbtn active" data-f="todo">To Do</button>
+      <button class="fbtn" data-f="done">Done</button>
+      <button class="fbtn" data-f="all">All</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+</section>
+
+<section id="sec-mail">
+  <div class="grid">
+    <div class="card"><h2>📌 Flagged — Follow-ups <small id="flagStats"></small></h2><div id="flagList"></div></div>
+    <div class="card"><h2>📧 Inbox Threads (7 days, deduplicated) <small id="mailStats"></small></h2>
+      <div class="fbar">
+        <button class="fbtn active" data-p="all">All</button>
+        <button class="fbtn" data-p="high">High</button>
+        <button class="fbtn" data-p="medium">Medium</button>
+        <button class="fbtn" data-p="low">Low</button>
+      </div>
+      <div id="mailList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sec-teams">
+  <div class="card"><h2>💬 Teams Activity (last 48h)</h2><div class="grid" id="teamsList"></div></div>
+</section>
+
+<section id="sec-notes">
+  <div class="card">
+    <h2>📝 Sync Run History</h2>
+    <div class="item" style="background:var(--panel2);border:1px dashed var(--border);margin-bottom:14px;padding:12px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">Add New Note</div>
+      <input id="noteTitle" type="text" placeholder="Note title (required)" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);margin-bottom:8px;font:13px/1.5 inherit">
+      <textarea id="noteContent" placeholder="Note content..." style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);margin-bottom:8px;font:13px/1.5 inherit;min-height:60px;resize:vertical"></textarea>
+      <button onclick="addNewNote()" style="width:100%;padding:8px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px">Add Note</button>
+      <div id="noteSuccess" style="color:var(--green);font-size:12px;margin-top:8px;display:none">✓ Note added successfully</div>
+    </div>
+    <div id="notesList"></div>
+  </div>
+</section>
+
+</div>
+<script>
+/* ======== EMBEDDED FALLBACK (generic placeholder data; live data comes from fetch of sync.json/tasks.json/notes.json) ======== */
+const FALLBACK = {sync:{"_readme": "Auto-updated by Claude Cowork Scheduler every 1 Hour. Do not edit manually.", "syncedAt": "", "syncTime": "", "syncDay": "", "todayDate": "", "flaggedEmails": [{"id": "flag001", "subject": "Sample flagged email subject", "from": "sender@example.com", "receivedAt": "2026-01-01", "summary": "This is placeholder text showing where a flagged email summary will appear…", "webLink": "https://outlook.office365.com/owa/", "source": "inbox", "closedInHub": false}], "calendar": [{"title": "Sample Meeting", "time": "10:00 AM", "date": "2026-01-01", "location": "Microsoft Teams", "organizer": "You"}], "emails": [{"id": "sample_email_1", "subject": "Sample email subject line", "from": "sender@example.com", "receivedAt": "2026-01-01", "threadCount": 1, "summary": "Placeholder summary of an inbox email thread…", "priority": "medium", "closed": false}], "teams": [{"from": "Sample Colleague", "bullets": ["Placeholder Teams message bullet one", "Placeholder Teams message bullet two"]}], "teamActions": []}, tasks:[{"id": 1, "title": "Sample task title", "priority": "Medium", "status": "Todo", "dueDate": "2026-01-01", "project": "Sample Project", "notes": "Placeholder task notes."}], notes:[{"id": 1, "title": "Sync — Sample run", "tags": "run-summary,ms365", "updatedAt": "2026-01-01T00:00:00Z", "content": "This is a placeholder run summary. Real summaries populate here once your scheduler runs."}]};
+
+/* ---------- state (server-side via /api/state on port 4242/4243 — no browser storage) ---------- */
+const API_STATE = (location.protocol==='file:' ? 'http://localhost:4242' : '') + '/api/state';
+let STATE = { closedEmails:[], completedTasks:[], markedFlagged:[], closedFlags:[], activeTab:'today' };
+let doneSet = new Set(), closedFlags = new Set(), closedMails = new Set();
+async function loadState(){
+  try{
+    const r = await fetch(API_STATE + '?t=' + Date.now());
+    if(r.ok) STATE = Object.assign(STATE, await r.json());
+  }catch(e){ console.warn('state API unreachable — start server.js (port 4242)', e); }
+  doneSet     = new Set(STATE.completedTasks || []);
+  closedFlags = new Set(STATE.closedFlags    || []);
+  closedMails = new Set(STATE.closedEmails   || []);
+}
+function saveState(){
+  STATE.completedTasks = [...doneSet];
+  STATE.closedFlags    = [...closedFlags];
+  STATE.closedEmails   = [...closedMails];
+  fetch(API_STATE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(STATE)})
+    .catch(e=>console.warn('state save failed', e));
+}
+let SYNC={}, TASKS=[], NOTES=[], taskFilter='todo', mailFilter='all';
+const API_SAVE = 'http://localhost:4242/save';
+
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tkey=t=>String(t.id||t.title);
+const isDone=t=>t.status==='Done'||doneSet.has(tkey(t))||doneSet.has('task_'+String(t.title||'').slice(0,20));
+const pb=p=>({High:'bhigh',high:'bhigh',Medium:'bmed',medium:'bmed',Low:'blow',low:'blow'}[p]||'blow');
+const fmtDay=ds=>{const d=new Date(ds+'T00:00:00');return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
+
+async function loadJSON(url,fb){
+  try{const r=await fetch(url+'?t='+Date.now());if(r.ok)return await r.json();}catch(e){}
+  document.getElementById('fetchErr').style.display=fb?'block':'none';
+  return fb;
+}
+
+function mergedTasks(){
+  return [...(TASKS||[])];
+}
+
+function mergedNotes(){
+  return [...(NOTES||[])];
+}
+
+async function init(){
+  await loadState();
+  SYNC = await loadJSON('./sync.json', FALLBACK.sync) || {};
+  TASKS = await loadJSON('./tasks.json', FALLBACK.tasks) || [];
+  NOTES = await loadJSON('./notes.json', FALLBACK.notes) || [];
+  renderAll();
+}
+
+function renderAll(){
+  document.getElementById('syncTime').textContent=(SYNC.syncTime||'')+' · '+(SYNC.syncDay||'');
+  renderKpis(); renderNav(); renderToday(); renderWeek(); renderTasks(); renderFlags(); renderMail(); renderTeams(); renderNotes();
+  switchTab(STATE.activeTab||'today');
+}
+
+/* ---------- KPIs ---------- */
+function renderKpis(){
+  const t=todayISO();
+  const cal=(SYNC.calendar||[]);
+  const allTasks=mergedTasks();
+  const open=allTasks.filter(x=>!isDone(x)).length;
+  const flagsOpen=(SYNC.flaggedEmails||[]).filter(f=>!f.closedInHub&&!closedFlags.has(f.id)).length;
+  const hi=(SYNC.emails||[]).filter(e=>e.priority==='high'&&!e.closed).length;
+  document.getElementById('kpis').innerHTML=[
+    [cal.filter(e=>e.date===t).length,'Events Today'],
+    [open,'Open Tasks'],
+    [flagsOpen,'Open Flags'],
+    [hi,'High-Priority Mail'],
+    [cal.length,'Events Tracked']
+  ].map(([n,l])=>`<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+}
+
+/* ---------- nav ---------- */
+const TABS=[['today','Today'],['week','Week'],['tasks','Tasks'],['mail','Mail'],['teams','Teams'],['notes','Notes']];
+function renderNav(){
+  document.getElementById('nav').innerHTML=TABS.map(([id,l])=>{
+    let c='';
+    if(id==='tasks')c=`<span class="cnt">${mergedTasks().filter(x=>!isDone(x)).length}</span>`;
+    if(id==='mail')c=`<span class="cnt">${(SYNC.flaggedEmails||[]).filter(f=>!f.closedInHub&&!closedFlags.has(f.id)).length}</span>`;
+    return `<button class="tab" data-t="${id}" onclick="switchTab('${id}')">${l}${c}</button>`;
+  }).join('');
+}
+function switchTab(id){
+  if(STATE.activeTab!==id){STATE.activeTab=id;saveState();}
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.t===id));
+  TABS.forEach(([t])=>document.getElementById('sec-'+t).classList.toggle('show',t===id));
+}
+
+/* ---------- today ---------- */
+function renderToday(){
+  const t=todayISO();
+  document.getElementById('todayLbl').textContent=fmtDay(t);
+
+  // ---- Today's schedule ----
+  const evs=(SYNC.calendar||[]).filter(e=>e.date===t);
+  document.getElementById('todayEvents').innerHTML=evs.length?evs.map(e=>`
+    <div class="item row">
+      <span class="badge bcyan">${esc(e.time)}</span>
+      <div><div class="title">${esc(e.title)}</div><div class="muted">${esc(e.location)} · ${esc(e.organizer)}</div></div>
+    </div>`).join(''):'<div class="empty">No meetings today 🎉</div>';
+
+  // ---- High-priority open tasks (full list) ----
+  const allTasks=mergedTasks();
+  const hiTasks=allTasks.filter(x=>!isDone(x)&&(x.priority==='High'||x.priority==='high'));
+  document.getElementById('todayTaskLbl').textContent=hiTasks.length+' open';
+  document.getElementById('todayTasks').innerHTML=hiTasks.length?hiTasks.map(x=>{
+    const k=tkey(x);
+    return `<div class="item task">
+      <input type="checkbox" ${x.status==='Done'?'disabled title="Completed in source data"':''} onchange="toggleTask('${esc(k)}')">
+      <div style="flex:1"><div class="title">${esc(x.title)}</div>
+      <div class="muted">${esc(x.project||'')} · due ${esc(x.dueDate||x.due||'—')}${x.source?' · from '+esc(x.source):''}</div></div>
+      <span class="badge bhigh">HIGH</span></div>`;
+  }).join(''):'<div class="empty">No high-priority tasks open 🎉</div>';
+
+  // ---- High-priority mail (subjects) ----
+  const hiMail=(SYNC.emails||[]).filter(e=>e.priority==='high'&&!e.closed&&!closedMails.has(e.id));
+  document.getElementById('todayMailLbl').textContent=hiMail.length+(hiMail.length===1?' thread':' threads');
+  document.getElementById('todayMail').innerHTML=hiMail.length?hiMail.map(e=>`
+    <div class="item">
+      <div class="title">${e.webLink?`<a href="${esc(e.webLink)}" target="_blank">${esc(e.subject)}</a>`:esc(e.subject)}${e.threadCount>1?` <span class="badge bind">×${e.threadCount}</span>`:''}</div>
+      <div class="muted">${esc(e.from)} · ${esc(e.receivedAt)}</div>
+    </div>`).join(''):'<div class="empty">No high-priority mail 🎉</div>';
+
+  // ---- Flagged follow-ups ----
+  const flags=(SYNC.flaggedEmails||[]).filter(f=>!f.closedInHub&&!closedFlags.has(f.id));
+  document.getElementById('todayFlagLbl').textContent=flags.length+' open';
+  document.getElementById('todayFlags').innerHTML=flags.length?flags.map(f=>`
+    <div class="item">
+      <div class="title">${f.webLink?`<a href="${esc(f.webLink)}" target="_blank">${esc(f.subject)}</a>`:esc(f.subject)}
+        <span class="badge ${f.source==='sent'?'bind':'bcyan'}">${f.source==='sent'?'SENT':'INBOX'}</span></div>
+      <div class="muted">${esc(f.from)} · ${esc(f.receivedAt)}</div>
+    </div>`).join(''):'<div class="empty">All flags handled 🎉</div>';
+}
+
+/* ---------- week ---------- */
+function renderWeek(){
+  const now=new Date(); const t=todayISO();
+  const sun=new Date(now); sun.setDate(now.getDate()-now.getDay()); // week starts Sunday
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(sun);d.setDate(sun.getDate()+i);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');});
+  document.getElementById('weekLbl').textContent=fmtDay(days[0])+' → '+fmtDay(days[6]);
+  const cal=SYNC.calendar||[];
+  document.getElementById('weekGrid').innerHTML=days.map(ds=>{
+    const evs=cal.filter(e=>e.date===ds);
+    const cls=ds===t?'today':(ds<t?'past':'');
+    return `<div class="day ${cls}"><h3>${fmtDay(ds)}${ds===t?' · TODAY':''}</h3>${
+      evs.length?evs.map(e=>`<div class="ev ${e.title.includes('CONFLICT')?'conflict':''}"><b>${esc(e.title.replace('⚠️ CONFLICT: ',''))}${e.title.includes('CONFLICT')?' ⚠️':''}</b><span class="muted">${esc(e.time)} · ${esc(e.location)}</span></div>`).join('')
+      :'<div class="empty">No events</div>'}</div>`;
+  }).join('');
+  const future=cal.filter(e=>e.date>days[6]).sort((a,b)=>a.date.localeCompare(b.date));
+  const byDate={}; future.forEach(e=>(byDate[e.date]=byDate[e.date]||[]).push(e));
+  document.getElementById('upcoming').innerHTML=Object.keys(byDate).map(ds=>`
+    <div class="item"><div class="title">${fmtDay(ds)}</div>${byDate[ds].map(e=>`<div class="muted">• ${esc(e.time)} — ${esc(e.title)} (${esc(e.organizer)})</div>`).join('')}</div>`).join('')||'<div class="empty">Nothing scheduled</div>';
+}
+
+/* ---------- tasks ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.matches('#sec-tasks .fbtn')){taskFilter=e.target.dataset.f;
+    document.querySelectorAll('#sec-tasks .fbtn').forEach(b=>b.classList.toggle('active',b===e.target));renderTasks();}
+  if(e.target.matches('#sec-mail .fbtn')){mailFilter=e.target.dataset.p;
+    document.querySelectorAll('#sec-mail .fbtn').forEach(b=>b.classList.toggle('active',b===e.target));renderMail();}
+});
+function toggleTask(key){
+  doneSet.has(key)?doneSet.delete(key):doneSet.add(key);
+  saveState();
+  renderTasks();renderKpis();renderNav();renderToday();
+}
+function renderTasks(){
+  const allTasks=mergedTasks();
+  const open=allTasks.filter(x=>!isDone(x)), done=allTasks.filter(isDone);
+  document.getElementById('taskStats').textContent=`${open.length} open · ${done.length} done`;
+  let list = taskFilter==='todo'?open : taskFilter==='done'?done : [...open,...done];
+  const pr={High:0,Medium:1,Low:2};
+  list=[...list].sort((a,b)=>(pr[a.priority]??3)-(pr[b.priority]??3));
+  document.getElementById('taskList').innerHTML=list.length?list.map(t=>{
+    const k=tkey(t), d=isDone(t);
+    return `<div class="item task ${d?'done':''}">
+      <input type="checkbox" ${d?'checked':''} ${t.status==='Done'?'disabled title="Completed in source data"':''} onchange="toggleTask('${esc(k)}')">
+      <div style="flex:1"><div class="title">${esc(t.title)}</div>
+      <div class="muted">${esc(t.project||'')} · due ${esc(t.dueDate||t.due||'—')}${t.source?' · from '+esc(t.source):''}</div></div>
+      <span class="badge ${pb(t.priority)}">${esc(t.priority)}</span></div>`;
+  }).join(''):'<div class="empty">Nothing here</div>';
+}
+
+/* ---------- flagged ---------- */
+function toggleFlag(id){
+  closedFlags.has(id)?closedFlags.delete(id):closedFlags.add(id);
+  saveState();
+  renderFlags();renderKpis();renderNav();renderToday();
+}
+function renderFlags(){
+  const flags=SYNC.flaggedEmails||[];
+  const open=flags.filter(f=>!f.closedInHub&&!closedFlags.has(f.id));
+  document.getElementById('flagStats').textContent=`${open.length} open / ${flags.length}`;
+  document.getElementById('flagList').innerHTML=flags.map(f=>{
+    const closed=f.closedInHub||closedFlags.has(f.id);
+    return `<div class="item" style="${closed?'opacity:.45':''}">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="title"><a href="${esc(f.webLink)}" target="_blank">${esc(f.subject)}</a></div>
+        <div class="muted">${esc(f.from)} · ${esc(f.receivedAt)}</div>
+        <div class="muted">${esc(f.summary)}</div></div>
+        <div style="text-align:right">
+          <span class="badge ${f.source==='sent'?'bind':'bcyan'}">${f.source==='sent'?'SENT-BOX':'INBOX'}</span><br><br>
+          <button class="close-btn" onclick="toggleFlag('${esc(f.id)}')">${closed?'Reopen':'Close'}</button>
+        </div></div></div>`;
+  }).join('')||'<div class="empty">No flagged emails</div>';
+}
+
+/* ---------- mail ---------- */
+function toggleMail(id){
+  closedMails.has(id)?closedMails.delete(id):closedMails.add(id);
+  saveState();
+  renderMail();
+}
+function renderMail(){
+  let mails=(SYNC.emails||[]);
+  if(mailFilter!=='all')mails=mails.filter(e=>e.priority===mailFilter);
+  const isClosed=e=>!!e.closed||closedMails.has(e.id);
+  const pr={high:0,medium:1,low:2};
+  mails=[...mails].sort((a,b)=>(isClosed(a)-isClosed(b))||(pr[a.priority]??3)-(pr[b.priority]??3)||b.receivedAt.localeCompare(a.receivedAt));
+  const ms=document.getElementById('mailStats');
+  if(ms)ms.textContent=`${mails.filter(e=>!isClosed(e)).length} open / ${mails.length}`;
+  document.getElementById('mailList').innerHTML=mails.map(e=>{
+    const closed=isClosed(e);
+    return `<div class="item row" style="justify-content:space-between;${closed?'opacity:.45':''}">
+      <div><div class="title">${e.webLink?`<a href="${esc(e.webLink)}" target="_blank">${esc(e.subject)}</a>`:esc(e.subject)}${e.threadCount>1?` <span class="badge bind">×${e.threadCount}</span>`:''}</div>
+      <div class="muted">${esc(e.from)} · ${esc(e.receivedAt)}</div>
+      <div class="muted">${esc(e.summary)}</div></div>
+      <div style="text-align:right;flex-shrink:0"><span class="badge ${pb(e.priority)}">${esc(e.priority).toUpperCase()}</span><br><br>
+      <button class="close-btn" onclick="toggleMail('${esc(e.id)}')">${closed?'Reopen':'Close'}</button></div></div>`;
+  }).join('')||'<div class="empty">No threads</div>';
+}
+
+/* ---------- teams / notes ---------- */
+function renderTeams(){
+  document.getElementById('teamsList').innerHTML=(SYNC.teams||[]).map(p=>`
+    <div class="item"><div class="title">👤 ${esc(p.from)}</div>
+    <ul class="bullets">${(p.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join('')}</ul></div>`).join('');
+}
+function renderNotes(){
+  const allNotes=mergedNotes();
+  document.getElementById('notesList').innerHTML=(allNotes||[]).map(n=>`
+    <div class="item"><div class="title">${esc(n.title)}</div>
+    <pre class="note">${esc(n.content)}</pre></div>`).join('');
+}
+
+/* ---------- manual entry: add task ---------- */
+async function addNewTask(){
+  const title = document.getElementById('taskTitle').value.trim();
+  const priority = document.getElementById('taskPriority').value;
+  const dueDate = document.getElementById('taskDueDate').value || todayISO();
+
+  if(!title){
+    alert('Task title is required');
+    return;
+  }
+
+  const newTask = {
+    id: Math.floor(Date.now()/1000),
+    title,
+    priority,
+    status: 'Todo',
+    dueDate,
+    project: 'Manual Entry',
+    createdAt: new Date().toISOString()
+  };
+
+  // POST to /save API with existing tasks + new task
+  const updatedTasks = [...(TASKS||[]), newTask];
+  try{
+    const r = await fetch(API_SAVE, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ file: 'tasks.json', data: updatedTasks })
+    });
+    if(r.ok){
+      // Reload tasks.json from API
+      TASKS = await loadJSON('./tasks.json', FALLBACK.tasks) || [];
+
+      // Clear form
+      document.getElementById('taskTitle').value='';
+      document.getElementById('taskPriority').value='Medium';
+      document.getElementById('taskDueDate').value='';
+
+      // Show success message
+      const msg=document.getElementById('taskSuccess');
+      msg.style.display='block';
+      setTimeout(()=>msg.style.display='none',3000);
+
+      // Refresh display
+      renderTasks();renderKpis();renderNav();renderToday();
+    }else{
+      alert('Failed to save task. Please try again.');
+    }
+  }catch(e){
+    alert('Error saving task: ' + e.message);
+    console.error(e);
+  }
+}
+
+/* ---------- manual entry: add note ---------- */
+async function addNewNote(){
+  const title = document.getElementById('noteTitle').value.trim();
+  const content = document.getElementById('noteContent').value.trim();
+
+  if(!title){
+    alert('Note title is required');
+    return;
+  }
+
+  const newNote = {
+    id: Math.floor(Date.now()/1000),
+    title,
+    tags: ['manual'],
+    content,
+    updatedAt: new Date().toISOString()
+  };
+
+  // POST to /save API with new note + existing notes
+  const updatedNotes = [newNote, ...(NOTES||[])];
+  try{
+    const r = await fetch(API_SAVE, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ file: 'notes.json', data: updatedNotes })
+    });
+    if(r.ok){
+      // Reload notes.json from API
+      NOTES = await loadJSON('./notes.json', FALLBACK.notes) || [];
+
+      // Clear form
+      document.getElementById('noteTitle').value='';
+      document.getElementById('noteContent').value='';
+
+      // Show success message
+      const msg=document.getElementById('noteSuccess');
+      msg.style.display='block';
+      setTimeout(()=>msg.style.display='none',3000);
+
+      // Refresh display
+      renderNotes();renderKpis();renderNav();
+    }else{
+      alert('Failed to save note. Please try again.');
+    }
+  }catch(e){
+    alert('Error saving note: ' + e.message);
+    console.error(e);
+  }
+}
+
+/* ---------- auto-refresh every 60 s (re-fetches JSON, preserves UI state) ---------- */
+const AUTO_REFRESH_SECS = 60;
+let _arRemaining = AUTO_REFRESH_SECS;
+let _arTimer = null;
+
+function _arUpdateBadge(){
+  const el = document.getElementById('refreshCountdown');
+  if(!el) return;
+  const m = Math.floor(_arRemaining/60), s = _arRemaining % 60;
+  el.textContent = m+':'+String(s).padStart(2,'0');
+}
+
+async function _doRefresh(){
+  const el = document.getElementById('refreshCountdown');
+  if(el) el.textContent = '…';
+  SYNC  = await loadJSON('./sync.json',  FALLBACK.sync)  || {};
+  TASKS = await loadJSON('./tasks.json', FALLBACK.tasks) || [];
+  NOTES = await loadJSON('./notes.json', FALLBACK.notes) || [];
+  renderAll();
+}
+
+async function _autoRefreshTick(){
+  _arRemaining--;
+  _arUpdateBadge();
+  if(_arRemaining <= 0){
+    await _doRefresh();
+    _arRemaining = AUTO_REFRESH_SECS;
+    _arUpdateBadge();
+  }
+}
+
+async function manualRefresh(){
+  clearInterval(_arTimer);
+  _arRemaining = AUTO_REFRESH_SECS;
+  await _doRefresh();
+  _arUpdateBadge();
+  _arTimer = setInterval(_autoRefreshTick, 1000);
+}
+
+function startAutoRefresh(){
+  _arRemaining = AUTO_REFRESH_SECS;
+  _arUpdateBadge();
+  _arTimer = setInterval(_autoRefreshTick, 1000);
+}
+
+init();
+startAutoRefresh();
+</script>
+</body>
+</html>
