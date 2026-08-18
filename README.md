@@ -1,0 +1,36 @@
+# MS365 Productivity Hub
+
+A self-hosted, local dashboard that syncs Outlook, Teams, and Calendar data via a Claude Cowork scheduler. Runs entirely on your own machine — no data leaves your device or goes through Anthropic/third-party servers.
+
+## What's in this package
+
+| File/Folder | Purpose |
+|---|---|
+| `hub.html` | The dashboard UI. Static — never modified automatically. |
+| `server.js` | Local HTTP/HTTPS server that serves the hub and persists your state (`/api/state`) and manual task/note entries (`/save`). |
+| `gen-cert.js` | Generates a self-signed SSL certificate (per-machine, run once). |
+| `package.json` | Node dependencies (`node-forge`, `selfsigned`). |
+| `start-background.ps1` / `.sh` | Starts the server in the background (Windows/Mac); only touches ports 4242/4243. |
+| `stop-servers.ps1` / `.sh` | Stops the server. |
+| `register-autostart.ps1` | Registers the server to auto-start on Windows login (task name `ProductivityHubServers`). |
+| `start-server.bat` | Quick-start batch file for Windows (foreground, visible logs). |
+| `sync.json`, `tasks.json`, `notes.json`, `state.json` | Empty data templates — populated by the scheduler and your own usage once set up. |
+| `certs-README.txt` | Reminder to run `gen-cert.js` if the `certs/` folder is empty. |
+| `SETUP.md` | Full step-by-step setup guide for Windows and Mac. |
+| `ARCHITECTURE.md` | How the static-HTML/dynamic-JSON system works. |
+| `HOURLY-SYNC-SKILL.md` | Prompt to paste into a Claude Cowork scheduled task for hourly MS365 sync. |
+| `briefs/`, `logs/`, `certs/` | Empty folders created for you; populated at runtime. |
+
+## Quick start
+
+1. Follow `SETUP.md` for your OS (Windows or Mac) — installs Node dependencies, generates your own SSL cert, and configures the Claude Desktop filesystem MCP.
+2. Read `ARCHITECTURE.md` to understand the data flow before customizing.
+3. Set up the Cowork scheduled task using `HOURLY-SYNC-SKILL.md`.
+4. Run the start script for your platform and open `https://localhost:4243`.
+
+## Notes for recipients
+
+- Each person must generate their **own** SSL certificate (`node gen-cert.js`) — do not reuse someone else's `certs/` folder.
+- `sync.json`, `tasks.json`, `notes.json`, and `state.json` are intentionally empty templates in this package. They'll populate automatically once your scheduler runs and you start using the hub.
+- User state (closed emails, completed tasks, flags) is stored server-side in `state.json` via the server's `/api/state` endpoint — **not** in browser localStorage — so it stays in sync across whatever browser you use.
+- All paths in `SETUP.md` assume `D:\Claude\productivity` (Windows) — adjust to your own folder location by editing `DATA_DIR` in `server.js` and `gen-cert.js`.
